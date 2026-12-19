@@ -114,6 +114,7 @@ class Database {
   constructor() {
     this.pool = mysql.createPool({
       namedPlaceholders: true,
+      charset: 'utf8mb4',
       ...credentials.mysql,
     });
   }
