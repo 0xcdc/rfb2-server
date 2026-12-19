@@ -79,7 +79,8 @@ FROM translation_table`)
 }
 
 export async function updateTranslation({ translation }) {
-  const { id, set, languageId, value } = translation;
+  const { id, set, languageId, value: rawValue } = translation;
+  const value = rawValue.trim();
 
   // security check
   // - ensure that the specified 'set' (aka tablename) is one of the tables allowed
@@ -92,7 +93,7 @@ export async function updateTranslation({ translation }) {
   }
 
   const tableName = languageId == English ? set : `${set}_translation`;
-  if (value == '' || value == null) {
+  if (value == '') {
     // we're actually deleting the translation
     if (languageId == English) {
       throw Error('cannot delete an English translation');
@@ -100,19 +101,19 @@ export async function updateTranslation({ translation }) {
 
     return database.execute(`
 delete
-  from translation
-  where id = {id}
-    and languageId = {languageId}`, keys).then( () => null);
+  from ${tableName}
+  where id = :id
+    and languageId = :languageId`, keys).then( () => null);
   } else {
     const values = { value };
 
     // we can't upsert english b/c we don't have the tag,
     // OTOH, we don't need to upsert english b/c we know it always exists
     // so we can just update it
-    await languageId == English ?
+    await (languageId == English ?
       database.update(tableName, keys, values) :
-      database.upsert(tableName, { ...keys, ...values });
-    const updatedTranslation = loadTranslation({ set, id, languageId });
+      database.upsert(tableName, { ...keys, ...values }));
+    const updatedTranslation = await loadTranslation({ set, id, languageId });
     return updatedTranslation;
   }
 }
