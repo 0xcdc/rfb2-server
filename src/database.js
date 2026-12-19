@@ -45,20 +45,20 @@ class LoggingConnection {
         `${pad(value.getHours())}:${pad(value.getMinutes())}:${pad(value.getSeconds())}'`;
     }
     if (Array.isArray(value)) {
-      return `(${value.map(formatSqlLiteral).join(', ')})`;
+      return `(${value.map(this.formatSqlLiteral).join(', ')})`;
     }
     if (typeof value === 'object') {
-      return formatSqlLiteral(JSON.stringify(value));
+      return this.formatSqlLiteral(JSON.stringify(value));
     }
 
     // Escape backslashes, single quotes, and control chars for MySQL string literals
     const escaped = String(value)
       .replace(/\\/g, '\\\\')
-      .replace(/'/g, "\\'")
+      .replace(/'/g, '\\\'')
       .replace(/\0/g, '\\0')
       .replace(/\n/g, '\\n')
       .replace(/\r/g, '\\r')
-      .replace(/\x1a/g, '\\Z');
+      .replaceAll(String.fromCharCode(0x1a), '\\Z');
     return `'${escaped}'`;
   }
 
