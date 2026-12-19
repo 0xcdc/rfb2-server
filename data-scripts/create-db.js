@@ -1,7 +1,7 @@
+import credentials from '../credentials.js';
+
 import { exec as execAsync } from 'child_process';
 import { promisify } from 'util';
-
-import credentials from '../credentials.js';
 
 const exec = promisify(execAsync);
 
@@ -25,7 +25,10 @@ async function main() {
 `;
 
   await execCmd('Creating a new foodbank database', `echo "${newDBSql}" | sudo mysql`);
-  await execCmd('Creating database structures', `sudo mysql ${credentials.mysql.database} < data-scripts/latest_schema.sql`);
+  await execCmd(
+    'Creating database structures',
+    `sudo mysql ${credentials.mysql.database} < data-scripts/latest_schema.sql`
+  );
   await execCmd('Populating fact tables', `sudo mysql ${credentials.mysql.database} < data-scripts/fact-tables.sql`);
 
   const createUserSql = `
