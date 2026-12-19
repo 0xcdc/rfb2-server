@@ -14,4 +14,4 @@ unset EXPORT_TO_SHELL
 export MYSQL_PWD="$DB_PASS"
 trap 'unset MYSQL_PWD' EXIT
 
-mysql -u$DB_USER foodbank
+mysql -u$DB_USER --prompt=$'\033[32mDEV-foodbank\033[0m (\d)> ' foodbank

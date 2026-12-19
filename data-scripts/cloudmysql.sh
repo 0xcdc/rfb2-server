@@ -19,6 +19,7 @@ trap 'unset MYSQL_PWD' EXIT
 mysql  \
   -h "$DB_HOST" \
   -u "$DB_USER" \
+  --prompt=$'\033[31mPROD-foodbank\033[0m (\d)> ' \
   --ssl-mode=VERIFY_CA \
   --ssl-ca=server-ca.pem \
   --ssl-cert=client-cert.pem \
