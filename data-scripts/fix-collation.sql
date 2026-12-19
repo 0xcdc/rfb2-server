@@ -1,5 +1,7 @@
 SET NAMES utf8mb4;
 
+SET SESSION restrict_fk_on_non_standard_key = OFF;
+
 START TRANSACTION;
 
 ALTER DATABASE `foodbank`
