@@ -140,6 +140,6 @@ export const typeDefs = buildSchema(`
     pullNextKey(entity: String!): Int
     recordVisit(householdId: Int!, year: Int, month: Int, day: Int): Visit
     updateHousehold(household: HouseholdInput!): Household
-    updateTranslation(translation: UpdateTranslationInput): Translation
+    updateTranslation(translation: UpdateTranslationInput!): Translation
   }
 `);
