@@ -33,24 +33,69 @@ class LoggingConnection {
     return this.connection.commit();
   }
 
+  formatSqlLiteral(value) {
+    if (value === null || value === undefined) return 'NULL';
+    if (typeof value === 'number') {
+      return Number.isFinite(value) ? String(value) : 'NULL';
+    }
+    if (typeof value === 'boolean') return value ? '1' : '0';
+    if (value instanceof Date) {
+      const pad = n => String(n).padStart(2, '0');
+      return `'${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())} ` +
+        `${pad(value.getHours())}:${pad(value.getMinutes())}:${pad(value.getSeconds())}'`;
+    }
+    if (Array.isArray(value)) {
+      return `(${value.map(formatSqlLiteral).join(', ')})`;
+    }
+    if (typeof value === 'object') {
+      return formatSqlLiteral(JSON.stringify(value));
+    }
+
+    // Escape backslashes, single quotes, and control chars for MySQL string literals
+    const escaped = String(value)
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/\0/g, '\\0')
+      .replace(/\n/g, '\\n')
+      .replace(/\r/g, '\\r')
+      .replace(/\x1a/g, '\\Z');
+    return `'${escaped}'`;
+  }
+
+  interpolateSql(sql, params = {}) {
+    // Skip `:param` inside single/double quotes or backticks so literals/identifiers aren't mangled
+    return sql.replace(
+      /('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:``|[^`])*`)|:([A-Za-z_][A-Za-z0-9_]*)/g,
+      (match, quoted, name) => {
+        if (quoted) return quoted;
+        if (!Object.prototype.hasOwnProperty.call(params, name)) return match;
+        return this.formatSqlLiteral(params[name]);
+      }
+    );
+  }
+
   execute(sql, params) {
     const p = params || {};
-    const logInfo = { sql, parameters: p };
-    const start = new Date();
+    const logInfo = { parameters: p };
+    const start = Date.now();
     return this.connection.execute(sql, p)
-      .then( value => {
-        return value;
+      .then( value => value )
+      .catch(err => {
+        logInfo.error = err.message || err;
+        throw err;
       })
-      .catch(err => logInfo.error = err)
       .finally( () => {
-        const end = new Date();
+        const end = Date.now();
         const duration = end - start;
         logInfo.executionTimeMilliSecs = duration;
-        if (logInfo.error) {
-          console.error(logInfo);
-        } else {
-          console.log(logInfo);
-        }
+        const cleanSql = this.interpolateSql(sql, p).replace(/^\s*\n+|\n+\s*$/g, '');
+        const logFn = logInfo.error ? console.error : console.log;
+
+        logFn(
+          `${JSON.stringify(logInfo)}\n` +
+          `--- SQL ---\n${cleanSql}\n` +
+          `-----------`
+        );
       });
   }
 
