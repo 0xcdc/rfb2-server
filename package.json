@@ -29,7 +29,7 @@
     "eslint-plugin-node": "^11.1.0",
     "eslint-plugin-promise": "^6.6.0",
     "mocha": "^11.7.1",
-    "nodemon": "^3.1.10",
+    "nodemon": "^3.1.14",
     "supertest": "^7.1.4"
   },
   "dependencies": {
@@ -37,7 +37,7 @@
     "cookie-parser": "^1.4.7",
     "express": "^4.21.2",
     "graphql-http": "^1.22.4",
-    "luxon": "^3.7.1",
+    "luxon": "^3.7.2",
     "mysql2": "^3.14.3",
     "node-fetch": "^3.3.2"
   }
