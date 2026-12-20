@@ -13,46 +13,51 @@ const __dirname = dirname(__filename);
 const app = express();
 app.use(cookieParser());
 app.use('/graphql', express.json());
+const graphQLUrl = '/graphql';
 
 function logResponseBody(req, res, next) {
   const oldWrite = res.write;
   const oldEnd = res.end;
-
   const chunks = [];
+  const isGraphQL = req.originalUrl.toLowerCase() === graphQLUrl;
 
   res.write = (...restArgs) => {
-    if (req.originalUrl.toLowerCase() == '/graphql') {
-      chunks.push(Buffer.from(restArgs[0]));
+    if (isGraphQL && restArgs[0] != null) {
+      chunks.push(Buffer.isBuffer(restArgs[0]) ? restArgs[0] : Buffer.from(restArgs[0]));
     }
-    oldWrite.apply(res, restArgs);
+    return oldWrite.apply(res, restArgs);
   };
 
   res.end = (...restArgs) => {
-    if (restArgs[0]) {
-      if (req.originalUrl.toLowerCase() == '/graphql') {
-        chunks.push(Buffer.from(restArgs[0]));
-      }
+    if (isGraphQL && restArgs[0] != null) {
+      chunks.push(Buffer.isBuffer(restArgs[0]) ? restArgs[0] : Buffer.from(restArgs[0]));
     }
 
-    const body = req.originalUrl.toLowerCase() == '/graphql' ?
-      Buffer.concat(chunks).toString('utf8').slice(1, 2000) :
-      '';
+    const body = isGraphQL
+      ? Buffer.concat(chunks).toString('utf8').slice(0, 2000)
+      : '';
+
+    const { query, variables, operationName } = req.body ?? {};
 
     console.log({
       time: new Date().toUTCString(),
       ua: req.headers['user-agent'],
-      fromIP: req.headers['x-forwarded-for'] || req.connection.remoteAddress,
+      fromIP: req.headers['x-forwarded-for'] || req.socket?.remoteAddress,
       referer: req.headers.referer || '',
       method: req.method,
       originalUri: req.originalUrl,
       uri: req.url,
-      requestData: req.body ?? '',
+      operationName: operationName ?? '',
+      variables: variables ?? null,
       responseStatus: res.statusCode,
-      responseData: body ?? '',
+      responseData: body,
     });
 
-    // console.log(body);
-    oldEnd.apply(res, restArgs);
+    if (isGraphQL && query) {
+      console.log(`--- GraphiQL Query ---\n${query}\n----------------------`);
+    }
+
+    return oldEnd.apply(res, restArgs);
   };
 
   next();
@@ -104,7 +109,7 @@ app.use((req, res, next) => {
 // Have Node serve the files for our built React app
 app.use(express.static(path.resolve(__dirname, '../build')));
 
-app.use('/graphql', createHandler({
+app.use(graphQLUrl, createHandler({
   schema: typeDefs,
   rootValue: resolvers,
 }));
@@ -121,4 +126,4 @@ app.get('*', (req, res) => {
 const port = process.env.PORT || 4000;
 
 app.listen(port);
-console.log('Running a GraphQL API server at http://localhost:' + port + '/graphql');
+console.log('Running a GraphQL API server at http://localhost:' + port + graphQLUrl);
