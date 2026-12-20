@@ -19,4 +19,4 @@ mysqldump \
   foodbank \
   --no-tablespaces \
   --no-data \
-  --ignore-table=foodbank.household_visit > data-scripts/schema.sql
+   > data-scripts/schema.sql
