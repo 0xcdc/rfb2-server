@@ -39,7 +39,7 @@ describe('visit', () => {
       visitsForYear(year:${year}) {
         date
         householdId
-        id 
+        id
       }
     }` })
       .expect(200)
@@ -55,6 +55,53 @@ describe('visit', () => {
         firstVisit.should.have.property('date');
         firstVisit.should.have.property('id');
         done();
+      });
+  });
+
+  it('allVisits', done => {
+    request.post('/graphql')
+      .auth(credentials.website.username, credentials.website.password)
+      .send({ query: '{ allVisits { id householdId date } }' })
+      .expect(200)
+      .end((err, res) => {
+        if (err) return done(err);
+        should.not.exist(res.body.errors);
+        res.body.data.allVisits.should.be.an('array');
+        res.body.data.allVisits.length.should.be.above(0);
+        done();
+      });
+  });
+
+  it('recordVisit with explicit date and delete it', done => {
+    const mutation = `
+      mutation {
+        recordVisit(householdId: 2, year: 2020, month: 1, day: 15) {
+          id
+          householdId
+          date
+        }
+      }`;
+    request.post('/graphql')
+      .auth(credentials.website.username, credentials.website.password)
+      .send({ query: mutation })
+      .expect(200)
+      .end((err, res) => {
+        if (err) return done(err);
+        should.not.exist(res.body.errors);
+        const visit = res.body.data.recordVisit;
+        visit.householdId.should.equal(2);
+        visit.date.should.equal('2020-01-15');
+
+        request.post('/graphql')
+          .auth(credentials.website.username, credentials.website.password)
+          .send({ query: `mutation { deleteVisit(id: ${visit.id}) { id } }` })
+          .expect(200)
+          .end((delErr, delRes) => {
+            if (delErr) return done(delErr);
+            should.not.exist(delRes.body.errors);
+            delRes.body.data.deleteVisit.id.should.equal(visit.id);
+            done();
+          });
       });
   });
 });

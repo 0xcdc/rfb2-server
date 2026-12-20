@@ -307,4 +307,18 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
         done();
       });
   });
+
+  it('deleteVisit on non-existent id returns error or null', done => {
+    request.post('/graphql')
+      .auth(credentials.website.username, credentials.website.password)
+      .send({ query: 'mutation { deleteVisit(id: -999999) { id } }' })
+      .expect(200)
+      .end((err, res) => {
+        if (err) return done(err);
+        const hasError = Array.isArray(res.body.errors) && res.body.errors.length > 0;
+        const isNull = res.body.data && res.body.data.deleteVisit === null;
+        (hasError || isNull).should.equal(true);
+        done();
+      });
+  });
 });
