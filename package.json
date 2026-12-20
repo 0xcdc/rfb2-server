@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node src/index.js",
     "eslint": "eslint src/**.js data-scripts/**.js test/**.js",
-    "test": "mocha -r @babel/register -r regenerator-runtime/runtime test/*.test.js",
+    "test": "mocha --bail -r @babel/register -r regenerator-runtime/runtime test/*.test.js",
     "debug-start": "npx nodemon src/index.js",
     "deploy": "gcloud app deploy",
     "create-db": "node data-scripts/create-db.js",
@@ -30,15 +30,15 @@
     "eslint-plugin-promise": "^6.6.0",
     "mocha": "^11.7.1",
     "nodemon": "^3.1.14",
-    "supertest": "^7.1.4"
+    "supertest": "^7.3.2"
   },
   "dependencies": {
     "@google-cloud/translate": "^8.5.1",
     "cookie-parser": "^1.4.7",
     "express": "^4.21.2",
-    "graphql-http": "^1.22.4",
+    "graphql-http": "^1.23.3",
     "luxon": "^3.7.2",
-    "mysql2": "^3.14.3",
+    "mysql2": "^3.27.0",
     "node-fetch": "^3.3.2"
   }
 }
