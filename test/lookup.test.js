@@ -1,8 +1,7 @@
-import { Should } from 'chai';
+import { expect } from 'chai';
 import credentials from '../credentials.js';
 import supertest from 'supertest';
 
-const should = new Should();
 const url = `http://localhost:4000`;
 const request = supertest(url);
 
@@ -42,9 +41,9 @@ describe('lookups', () => {
         .end((err, res) => {
         // res will contain array of all cities
           if (err) return done(err);
-          should.exist(res.body.data);
-          should.exist(res.body.data[lookup.plural]);
-          res.body.data[lookup.plural].should.have.lengthOf(lookup.count);
+          expect(res.body.data).to.exist;
+          expect(res.body.data[lookup.plural]).to.exist;
+          expect(res.body.data[lookup.plural]).have.lengthOf(lookup.count);
           done();
         });
     });

@@ -1,8 +1,7 @@
-import { Should } from 'chai';
+import { expect } from 'chai';
 import credentials from '../credentials.js';
 import supertest from 'supertest';
 
-const should = new Should();
 const url = `http://localhost:4000`;
 const request = supertest(url);
 
@@ -29,27 +28,27 @@ describe('mutations', () => {
       .expect(200)
       .end((err, res) => {
         if (err) return done(err);
-        should.exist(res.body.data);
-        should.exist(res.body.data.createNewHousehold);
+        expect(res.body.data).to.exist;
+        expect(res.body.data.createNewHousehold).to.exist;
 
         newHousehold = res.body.data.createNewHousehold;
 
-        newHousehold.should.have.property('id');
-        newHousehold.should.have.property('address1');
-        newHousehold.should.have.property('address2');
-        newHousehold.should.have.property('cityId');
-        newHousehold.should.have.property('zip');
-        newHousehold.should.have.property('incomeLevelId');
-        newHousehold.should.have.property('note');
+        expect(newHousehold).have.property('id');
+        expect(newHousehold).have.property('address1');
+        expect(newHousehold).have.property('address2');
+        expect(newHousehold).have.property('cityId');
+        expect(newHousehold).have.property('zip');
+        expect(newHousehold).have.property('incomeLevelId');
+        expect(newHousehold).have.property('note');
 
-        newHousehold.id.should.not.equal(-1);
-        newHousehold.id.should.not.equal(1);
-        newHousehold.address1.should.equal('');
-        newHousehold.address2.should.equal('');
-        newHousehold.cityId.should.equal(0);
-        newHousehold.zip.should.equal('');
-        newHousehold.incomeLevelId.should.equal(0);
-        newHousehold.note.should.equal('');
+        expect(newHousehold.id).not.equal(-1);
+        expect(newHousehold.id).not.equal(1);
+        expect(newHousehold.address1).equal('');
+        expect(newHousehold.address2).equal('');
+        expect(newHousehold.cityId).equal(0);
+        expect(newHousehold.zip).equal('');
+        expect(newHousehold.incomeLevelId).equal(0);
+        expect(newHousehold.note).equal('');
 
         done();
       });
@@ -69,9 +68,9 @@ describe('mutations', () => {
       .end((err, res) => {
         if (err) return done(err);
         if (res.body.errors) done(res.body.errors[0].message);
-        should.exist(res.body.data);
-        should.exist(res.body.data.visitsForHousehold);
-        res.body.data.visitsForHousehold.should.have.lengthOf(0);
+        expect(res.body.data).to.exist;
+        expect(res.body.data.visitsForHousehold).to.exist;
+        expect(res.body.data.visitsForHousehold).have.lengthOf(0);
 
         done();
       });
@@ -98,14 +97,14 @@ describe('mutations', () => {
       .expect(200)
       .end((err, res) => {
         if (err) return done(err);
-        should.exist(res.body.data);
-        should.exist(res.body.data.newClient);
+        expect(res.body.data).to.exist;
+        expect(res.body.data.newClient).to.exist;
 
         ({ newClient } = res.body.data);
 
-        newClient.id.should.not.equal(-1);
-        newClient.id.should.not.equal(0);
-        newClient.id.should.not.equal(1);
+        expect(newClient.id).not.equal(-1);
+        expect(newClient.id).not.equal(0);
+        expect(newClient.id).not.equal(1);
 
         done();
       });
@@ -139,11 +138,11 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
       .end((err, res) => {
         if (err) return done(err);
 
-        should.exist(res.body.errors);
-        res.body.errors.length.should.be.greaterThan(0);
-        should.exist(res.body.errors[0].message);
+        expect(res.body.errors).to.exist;
+        expect(res.body.errors.length).be.greaterThan(0);
+        expect(res.body.errors[0].message).to.exist;
 
-        res.body.errors[0].message.should.equal('there must be at least one client');
+        expect(res.body.errors[0].message).equal('there must be at least one client');
 
         done();
       });
@@ -172,11 +171,11 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
       .end((err, res) => {
         if (err) return done(err);
 
-        should.exist(res.body.errors);
-        res.body.errors.length.should.be.greaterThan(0);
-        should.exist(res.body.errors[0].message);
+        expect(res.body.errors).to.exist;
+        expect(res.body.errors.length).be.greaterThan(0);
+        expect(res.body.errors[0].message).to.exist;
 
-        res.body.errors[0].message.should.equal('every client must have a name');
+        expect(res.body.errors[0].message).equal('every client must have a name');
 
         done();
       });
@@ -206,24 +205,24 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
         if (err) return done(err);
         if (res.body.errors) done(res.body.errors[0].message);
 
-        should.exist(res.body.data);
-        should.exist(res.body.data.updateHousehold);
+        expect(res.body.data).to.exist;
+        expect(res.body.data.updateHousehold).to.exist;
 
-        res.body.data.updateHousehold.should.have.property('id');
-        res.body.data.updateHousehold.should.have.property('address1');
-        res.body.data.updateHousehold.should.have.property('address2');
-        res.body.data.updateHousehold.should.have.property('cityId');
-        res.body.data.updateHousehold.should.have.property('zip');
-        res.body.data.updateHousehold.should.have.property('incomeLevelId');
-        res.body.data.updateHousehold.should.have.property('note');
+        expect(res.body.data.updateHousehold).have.property('id');
+        expect(res.body.data.updateHousehold).have.property('address1');
+        expect(res.body.data.updateHousehold).have.property('address2');
+        expect(res.body.data.updateHousehold).have.property('cityId');
+        expect(res.body.data.updateHousehold).have.property('zip');
+        expect(res.body.data.updateHousehold).have.property('incomeLevelId');
+        expect(res.body.data.updateHousehold).have.property('note');
 
-        res.body.data.updateHousehold.id.should.equal(newHousehold.id);
-        res.body.data.updateHousehold.address1.should.equal('four');
-        res.body.data.updateHousehold.address2.should.equal('five');
-        res.body.data.updateHousehold.cityId.should.equal(2);
-        res.body.data.updateHousehold.zip.should.equal('98008');
-        res.body.data.updateHousehold.incomeLevelId.should.equal(2);
-        res.body.data.updateHousehold.note.should.equal('six');
+        expect(res.body.data.updateHousehold.id).equal(newHousehold.id);
+        expect(res.body.data.updateHousehold.address1).equal('four');
+        expect(res.body.data.updateHousehold.address2).equal('five');
+        expect(res.body.data.updateHousehold.cityId).equal(2);
+        expect(res.body.data.updateHousehold.zip).equal('98008');
+        expect(res.body.data.updateHousehold.incomeLevelId).equal(2);
+        expect(res.body.data.updateHousehold.note).equal('six');
 
 
         done();
@@ -243,9 +242,9 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
       .expect(200)
       .end((err, res) => {
         if (err) return done(err);
-        should.exist(res.body.data);
-        should.exist(res.body.data.visitsForHousehold);
-        res.body.data.visitsForHousehold.should.have.lengthOf(0);
+        expect(res.body.data).to.exist;
+        expect(res.body.data.visitsForHousehold).to.exist;
+        expect(res.body.data.visitsForHousehold).have.lengthOf(0);
 
         done();
       });
@@ -265,14 +264,14 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
       .expect(200)
       .end((err, res) => {
         if (err) return done(err);
-        should.exist(res.body.data);
-        should.exist(res.body.data.recordVisit);
+        expect(res.body.data).to.exist;
+        expect(res.body.data.recordVisit).to.exist;
 
-        res.body.data.recordVisit.should.have.property('id');
-        res.body.data.recordVisit.should.have.property('householdId');
-        res.body.data.recordVisit.should.have.property('date');
+        expect(res.body.data.recordVisit).have.property('id');
+        expect(res.body.data.recordVisit).have.property('householdId');
+        expect(res.body.data.recordVisit).have.property('date');
 
-        res.body.data.recordVisit.householdId.should.equal(newHousehold.id);
+        expect(res.body.data.recordVisit.householdId).equal(newHousehold.id);
 
         newVisitIds.push(res.body.data.recordVisit.id);
 
@@ -297,12 +296,12 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
       .expect(200)
       .end((err, res) => {
         if (err) return done(err);
-        should.exist(res.body.data);
-        should.exist(res.body.data.deleteVisit);
+        expect(res.body.data).to.exist;
+        expect(res.body.data.deleteVisit).to.exist;
 
-        res.body.data.deleteVisit.should.have.property('id');
-        res.body.data.deleteVisit.should.have.property('householdId');
-        res.body.data.deleteVisit.should.have.property('date');
+        expect(res.body.data.deleteVisit).have.property('id');
+        expect(res.body.data.deleteVisit).have.property('householdId');
+        expect(res.body.data.deleteVisit).have.property('date');
 
         done();
       });
@@ -317,7 +316,7 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
         if (err) return done(err);
         const hasError = Array.isArray(res.body.errors) && res.body.errors.length > 0;
         const isNull = res.body.data && res.body.data.deleteVisit === null;
-        (hasError || isNull).should.equal(true);
+        expect(hasError || isNull).to.equal(true);
         done();
       });
   });

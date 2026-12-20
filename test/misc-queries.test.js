@@ -1,8 +1,7 @@
-import { Should } from 'chai';
+import { expect } from 'chai';
 import credentials from '../credentials.js';
 import supertest from 'supertest';
 
-const should = new Should();
 const url = 'http://localhost:4000';
 const request = supertest(url);
 
@@ -14,8 +13,8 @@ describe('misc queries', () => {
       .expect(200)
       .end((err, res) => {
         if (err) return done(err);
-        should.not.exist(res.body.errors);
-        res.body.data.credentials.googleMapsApiKey.should.be.a('string');
+        expect(res.body.errors).to.not.exist;
+        expect(res.body.data.credentials.googleMapsApiKey).be.a('string');
         done();
       });
   });
@@ -31,6 +30,6 @@ describe('misc queries', () => {
     if (res.body.errors) {
       throw new Error(JSON.stringify(res.body.errors, null, 2));
     }
-    res.body.data.googleTranslate.should.be.a('string').with.lengthOf.above(0);
+    expect(res.body.data.googleTranslate).be.a('string').with.lengthOf.above(0);
   });
 });

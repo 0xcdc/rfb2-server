@@ -1,8 +1,7 @@
-import { Should } from 'chai';
+import { expect } from 'chai';
 import credentials from '../credentials.js';
 import supertest from 'supertest';
 
-const should = new Should();
 const url = 'http://localhost:4000';
 const request = supertest(url);
 
@@ -25,10 +24,10 @@ describe('translations', () => {
       translations { set tag id languageId value }
     }`).end((err, res) => {
       if (err) return done(err);
-      should.not.exist(res.body.errors);
-      res.body.data.languages.should.be.an('array').with.lengthOf.above(0);
-      res.body.data.translationSets.should.be.an('array').with.lengthOf.above(0);
-      res.body.data.translations.should.be.an('array').with.lengthOf.above(0);
+      expect(res.body.errors).to.not.exist;
+      expect(res.body.data.languages).be.an('array').with.lengthOf.above(0);
+      expect(res.body.data.translationSets).be.an('array').with.lengthOf.above(0);
+      expect(res.body.data.translations).be.an('array').with.lengthOf.above(0);
       done();
     });
   });
@@ -47,8 +46,8 @@ describe('translations', () => {
       },
     }).end((err, res) => {
       if (err) return done(err);
-      should.exist(res.body.errors);
-      res.body.errors.length.should.be.above(0);
+      expect(res.body.errors).to.exist;
+      expect(res.body.errors.length).be.above(0);
       done();
     });
   });
@@ -73,8 +72,8 @@ describe('translations', () => {
       },
     }).end((err, res) => {
       if (err) return done(err);
-      should.not.exist(res.body.errors);
-      res.body.data.updateTranslation.value.should.equal('Dirección 1');
+      expect(res.body.errors).to.not.exist;
+      expect(res.body.data.updateTranslation.value).equal('Dirección 1');
 
       // Delete by sending whitespace-only value
       gql(mutation, {
@@ -86,8 +85,8 @@ describe('translations', () => {
         },
       }).end((delErr, delRes) => {
         if (delErr) return done(delErr);
-        should.not.exist(delRes.body.errors);
-        should.not.exist(delRes.body.data.updateTranslation);
+        expect(delRes.body.errors).to.not.exist;
+        expect(delRes.body.data.updateTranslation).to.not.exist;
         done();
       });
     });

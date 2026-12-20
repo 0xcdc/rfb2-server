@@ -1,8 +1,7 @@
-import { Should } from 'chai';
+import { expect } from 'chai';
 import credentials from '../credentials.js';
 import supertest from 'supertest';
 
-const should = new Should();
 const url = `http://localhost:4000`;
 const request = supertest(url);
 
@@ -20,10 +19,10 @@ describe('household', () => {
       .end((err, res) => {
       // res will contain array of all households
         if (err) return done(err);
-        should.exist(res.body.data);
-        should.exist(res.body.data.households);
+        expect(res.body.data).to.exist;
+        expect(res.body.data.households).to.exist;
         // assume there are households in the database
-        res.body.data.households.should.have.lengthOf(2);
+        expect(res.body.data.households).have.lengthOf(2);
         done();
       });
   });
@@ -67,11 +66,11 @@ describe('household', () => {
       .end((err, res) => {
       // res will contain array with one user
         if (err) return done(err);
-        should.exist(res.body.data);
-        should.exist(res.body.data.household );
-        props.forEach(prop => res.body.data.household .should.have.property(prop));
-        should.exist(res.body.data.household.clients);
-        res.body.data.household.clients.should.have.length.above(0);
+        expect(res.body.data).to.exist;
+        expect(res.body.data.household ).to.exist;
+        props.forEach(prop => expect(res.body.data.household).have.property(prop));
+        expect(res.body.data.household.clients).to.exist;
+        expect(res.body.data.household.clients).have.length.above(0);
         done();
       });
   });
@@ -83,8 +82,8 @@ describe('household', () => {
       .expect(200)
       .end((err, res) => {
         if ( err ) return done(err);
-        should.exist(res.body.data);
-        should.not.exist(res.body.data.household );
+        expect(res.body.data).to.exist;
+        expect(res.body.data.household ).to.not.exist;
         done();
       });
   });
@@ -104,9 +103,9 @@ describe('household', () => {
       .expect(200)
       .end((err, res) => {
         if (err) return done(err);
-        should.not.exist(res.body.errors);
-        should.exist(res.body.data.household);
-        res.body.data.household.city.should.have.property('name');
+        expect(res.body.errors).to.not.exist;
+        expect(res.body.data.household).to.exist;
+        expect(res.body.data.household.city).have.property('name');
         done();
       });
   });
@@ -118,8 +117,8 @@ describe('household', () => {
       .expect(200)
       .end((err, res) => {
         if (err) return done(err);
-        should.not.exist(res.body.errors);
-        res.body.data.historicalHouseholds.should.be.an('array');
+        expect(res.body.errors).to.not.exist;
+        expect(res.body.data.historicalHouseholds).be.an('array');
         done();
       });
   });

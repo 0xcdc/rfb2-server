@@ -1,8 +1,7 @@
-import { Should } from 'chai';
+import { expect } from 'chai';
 import credentials from '../credentials.js';
 import supertest from 'supertest';
 
-const should = new Should();
 const url = `http://localhost:4000`;
 const request = supertest(url);
 
@@ -19,13 +18,13 @@ describe('visit', () => {
       .end((err, res) => {
       // res will contain array of all clients
         if (err) return done(err);
-        should.exist(res.body.data);
-        should.exist(res.body.data.visitsForHousehold);
+        expect(res.body.data).to.exist;
+        expect(res.body.data.visitsForHousehold).to.exist;
         // assume there are clients in the database
-        res.body.data.visitsForHousehold.should.have.lengthOf.above(0);
-        res.body.data.visitsForHousehold[0].should.have.property('householdId');
-        res.body.data.visitsForHousehold[0].should.have.property('date');
-        res.body.data.visitsForHousehold[0].should.have.property('id');
+        expect(res.body.data.visitsForHousehold).have.lengthOf.above(0);
+        expect(res.body.data.visitsForHousehold[0]).have.property('householdId');
+        expect(res.body.data.visitsForHousehold[0]).have.property('date');
+        expect(res.body.data.visitsForHousehold[0]).have.property('id');
         done();
       });
   });
@@ -47,13 +46,13 @@ describe('visit', () => {
       // res will contain array of all clients
         if (err) return done(err);
         if (res.body.errors) done(res.body.errors[0].message);
-        should.exist(res.body.data);
-        should.exist(res.body.data.visitsForYear);
+        expect(res.body.data).to.exist;
+        expect(res.body.data.visitsForYear).to.exist;
         const { visitsForYear } = res.body.data;
         const [firstVisit] = visitsForYear;
-        firstVisit.should.have.property('householdId');
-        firstVisit.should.have.property('date');
-        firstVisit.should.have.property('id');
+        expect(firstVisit).have.property('householdId');
+        expect(firstVisit).have.property('date');
+        expect(firstVisit).have.property('id');
         done();
       });
   });
@@ -65,9 +64,9 @@ describe('visit', () => {
       .expect(200)
       .end((err, res) => {
         if (err) return done(err);
-        should.not.exist(res.body.errors);
-        res.body.data.allVisits.should.be.an('array');
-        res.body.data.allVisits.length.should.be.above(0);
+        expect(res.body.errors).to.not.exist;
+        expect(res.body.data.allVisits).be.an('array');
+        expect(res.body.data.allVisits.length).be.above(0);
         done();
       });
   });
@@ -87,10 +86,10 @@ describe('visit', () => {
       .expect(200)
       .end((err, res) => {
         if (err) return done(err);
-        should.not.exist(res.body.errors);
+        expect(res.body.errors).to.not.exist;
         const visit = res.body.data.recordVisit;
-        visit.householdId.should.equal(2);
-        visit.date.should.equal('2020-01-15');
+        expect(visit.householdId).equal(2);
+        expect(visit.date).equal('2020-01-15');
 
         request.post('/graphql')
           .auth(credentials.website.username, credentials.website.password)
@@ -98,8 +97,8 @@ describe('visit', () => {
           .expect(200)
           .end((delErr, delRes) => {
             if (delErr) return done(delErr);
-            should.not.exist(delRes.body.errors);
-            delRes.body.data.deleteVisit.id.should.equal(visit.id);
+            expect(delRes.body.errors).to.not.exist;
+            expect(delRes.body.data.deleteVisit.id).equal(visit.id);
             done();
           });
       });
