@@ -136,7 +136,7 @@ async function createHousehold(lastName) {
   const zip = zips[randomZipIndex];
 
   const newHousehold = (await graphQL(`
-mutation { 
+mutation {
   household:createNewHousehold {
     id
     address1
