@@ -9,7 +9,7 @@ const request = supertest(url);
 describe('visit', () => {
   it('visits for household', done => {
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query: `{
       visitsForHousehold(householdId: 2) {
         id householdId date
@@ -34,7 +34,7 @@ describe('visit', () => {
   it('visitsForYear', done => {
     const year = new Date().getFullYear();
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query: `{
       visitsForYear(year:${year}) {
         date

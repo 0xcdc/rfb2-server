@@ -13,7 +13,7 @@ describe('mutations', () => {
 
   it('create a new household', done => {
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query: `mutation{
       createNewHousehold {
         id
@@ -57,7 +57,7 @@ describe('mutations', () => {
 
   it('new household should NOT get a visit recorded automatically', done => {
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query: `{
       visitsForHousehold(householdId: ${newHousehold.id}) {
         id
@@ -79,7 +79,7 @@ describe('mutations', () => {
 
   it('create a new client', done => {
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query: `mutation {
   newClient:createNewClient {
     id
@@ -133,7 +133,7 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
 }`;
     const variables = { household: newHousehold };
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query, variables })
       .expect(200)
       .end((err, res) => {
@@ -166,7 +166,7 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
 }`;
     const variables = { household: newHousehold };
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query, variables })
       .expect(200)
       .end((err, res) => {
@@ -199,7 +199,7 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
 }`;
     const variables = { household: newHousehold };
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query, variables })
       .expect(200)
       .end((err, res) => {
@@ -232,7 +232,7 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
 
   it('updating a household should not record a visit', done => {
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query: `{
       visitsForHousehold(householdId: ${newHousehold.id}) {
         id
@@ -260,7 +260,7 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
       }
     }`;
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query })
       .expect(200)
       .end((err, res) => {
@@ -292,7 +292,7 @@ mutation saveHouseholdChanges($household: HouseholdInput!){
       }
     }`;
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query })
       .expect(200)
       .end((err, res) => {

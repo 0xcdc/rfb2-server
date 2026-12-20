@@ -9,7 +9,7 @@ const request = supertest(url);
 describe('household', () => {
   it('Returns all households', done => {
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query: `{
       households(ids:[100,101]) {
         id
@@ -61,7 +61,7 @@ describe('household', () => {
          }
        }}`;
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query })
       .expect(200)
       .end((err, res) => {
@@ -78,7 +78,7 @@ describe('household', () => {
 
   it('non existant household ', done => {
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query: '{ household (id: -100) { id note } }' })
       .expect(200)
       .end((err, res) => {

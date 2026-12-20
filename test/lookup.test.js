@@ -36,7 +36,7 @@ describe('lookups', () => {
     it(`Returns all ${lookup.plural}`, done => {
       const query = `{ ${lookup.plural} { id value } }`;
       request.post('/graphql')
-        .auth(credentials.websiteUsername, credentials.websitePassword)
+        .auth(credentials.website.username, credentials.website.password)
         .send({ query })
         .expect(200)
         .end((err, res) => {

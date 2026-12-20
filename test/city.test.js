@@ -9,7 +9,7 @@ const request = supertest(url);
 describe('city', () => {
   it('Returns all cities', done => {
     request.post('/graphql')
-      .auth(credentials.websiteUsername, credentials.websitePassword)
+      .auth(credentials.website.username, credentials.website.password)
       .send({ query: '{ cities { id name break_out in_king_county } }' })
       .expect(200)
       .end((err, res) => {
