@@ -19,7 +19,6 @@ mysqldump \
   foodbank \
   --no-tablespaces \
   --no-data \
-  --skip-add-drop-table \
   --skip-quote-names \
   --ignore-table=foodbank.household_visit |
-  perl -n -e 'if(!/!\d{5}/) { print; };'  > schema.sql
+  perl -n -e 'if(!/!\d{5}/) { print; };'  > data-scripts/schema.sql
