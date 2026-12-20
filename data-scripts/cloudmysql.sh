@@ -2,8 +2,8 @@
 set -euo pipefail
 
 export EXPORT_TO_SHELL="
-DB_USER:mysql.user
-DB_PASS:mysql.password
+DB_USER:prodMysqlConfig.user
+DB_PASS:prodMysqlConfig.password
 DB_HOST:prodMysqlConfig.publicIP
 "
 eval "$(node ./credentials.js)"
