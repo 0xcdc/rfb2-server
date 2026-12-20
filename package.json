@@ -8,6 +8,7 @@
     "start": "node src/index.js",
     "eslint": "eslint src/**.js data-scripts/**.js test/**.js",
     "test": "mocha --bail -r @babel/register -r regenerator-runtime/runtime test/*.test.js",
+    "test-no-translate": "mocha --bail -r @babel/register -r regenerator-runtime/runtime --grep 'googleTranslate' --invert test/*.test.js",
     "debug-start": "npx nodemon src/index.js",
     "deploy": "gcloud app deploy",
     "create-db": "node data-scripts/create-db.js",
