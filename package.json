@@ -12,7 +12,7 @@
     "debug-start": "npx nodemon src/index.js",
     "deploy": "gcloud app deploy",
     "create-db": "node data-scripts/create-db.js",
-    "create-test-data": "node data-scripts/create-test-data.js",
+    "create-test-data": "data-scripts/create-test-data-driver.sh",
     "geocode": "node data-scripts/lookupLatLng.js",
     "cloudmysql": "data-scripts/cloudmysql.sh",
     "mysql": "data-scripts/mysql.sh"
