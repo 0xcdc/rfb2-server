@@ -33,4 +33,12 @@ module.exports = {
       'functions': false,
     }]
   },
+  'overrides': [
+    {
+      'files': ['test/**/*.js'],
+      'rules': {
+        'no-invalid-this': 'off',
+      },
+    },
+  ],
 };
