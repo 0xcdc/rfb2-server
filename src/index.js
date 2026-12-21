@@ -107,7 +107,20 @@ app.use((req, res, next) => {
 });
 
 // Have Node serve the files for our built React app
-app.use(express.static(path.resolve(__dirname, '../build')));
+const buildDir = path.resolve(__dirname, '../build');
+
+// 1. Built/hashed assets: cache aggressively for 1 year
+app.use('/assets', express.static(path.join(buildDir, 'assets'), {
+  maxAge: '1y',
+  immutable: true,
+}));
+
+// 2. Everything else (index.html, favicon, manifest, etc.): revalidate via ETag
+app.use(express.static(buildDir, {
+  setHeaders: (res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+  },
+}));
 
 app.use(graphQLUrl, createHandler({
   schema: typeDefs,
@@ -115,12 +128,14 @@ app.use(graphQLUrl, createHandler({
 }));
 
 app.get('/graphiql', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.resolve(__dirname, 'graphiql.html'));
 });
 
 // All other GET requests not handled before will return our React app
 app.get('*', (req, res) => {
-  res.sendFile(path.resolve(__dirname, '../build', 'index.html'));
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(buildDir, 'index.html'));
 });
 
 const port = process.env.PORT || 4000;
