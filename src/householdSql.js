@@ -83,7 +83,7 @@ export async function loadHouseholdById(id, date) {
   const lookupDate = date ?? sentinel;
   const filters = date ? [
     { id },
-    ':date >= start_date',
+    'start_date <= :date',
     ':date < end_date',
   ] : [
     { id },
