@@ -196,20 +196,37 @@ class Database {
     return this.withConnection( conn => conn.execute(sql, params));
   }
 
-  transaction(fn) {
-    return this.pool.promise().getConnection()
-      .then( conn => {
-        conn = new LoggingConnection(conn);
-        return conn.beginTransaction()
-          .then( () => fn(conn))
-          .then(result => conn.commit().then( () => result))
-          .catch( err => {
-            console.error(err);
-            throw err;
-          }).finally( () => {
-            conn.release();
-          });
-      });
+  async transaction(fn) {
+    const rawConn = await this.pool.promise().getConnection();
+    const conn = new LoggingConnection(rawConn);
+    let inTransaction = false;
+    let destroyed = false;
+
+    try {
+      await conn.beginTransaction();
+      inTransaction = true;
+
+      const result = await fn(conn);
+      await conn.commit();
+      inTransaction = false;
+      return result;
+    } catch (err) {
+      if (inTransaction) {
+        try {
+          await conn.rollback();
+        } catch (rollbackErr) {
+          console.error('Rollback failed; destroying connection:', rollbackErr);
+          destroyed = true;
+          conn.destroy();
+        }
+      }
+      console.error(err);
+      throw err;
+    } finally {
+      if (!destroyed) {
+        conn.release();
+      }
+    }
   }
 
   pullNextKey(tableName) {
