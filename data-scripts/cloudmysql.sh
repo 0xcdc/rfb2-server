@@ -14,12 +14,17 @@ unset EXPORT_TO_SHELL
 : "${DB_HOST:?ERROR: Missing productionMysqlConfig.publicIP in credentials.js}"
 
 export MYSQL_PWD="$DB_PASS"
-trap 'unset MYSQL_PWD' EXIT
+cleanup() {
+  unset MYSQL_PWD
+  printf '\033[0m'
+}
+trap cleanup EXIT
 
+printf "\033[31m"
 mysql  \
   -h "$DB_HOST" \
   -u "$DB_USER" \
-  --prompt=$'\033[31mPROD-foodbank\033[0m (\d)> ' \
+  --prompt=$'PROD-foodbank (\d)> ' \
   --ssl-mode=VERIFY_CA \
   --ssl-ca=server-ca.pem \
   --ssl-cert=client-cert.pem \

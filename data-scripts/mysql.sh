@@ -12,6 +12,11 @@ unset EXPORT_TO_SHELL
 : "${DB_PASS:?ERROR: Missing mysql.password in credentials.js}"
 
 export MYSQL_PWD="$DB_PASS"
-trap 'unset MYSQL_PWD' EXIT
+cleanup() {
+  unset MYSQL_PWD
+  printf '\033[0m'
+}
+trap cleanup EXIT
 
-mysql -u$DB_USER --prompt=$'\033[32mDEV-foodbank\033[0m (\d)> ' foodbank
+printf '\033[32m'
+mysql -u"$DB_USER" --prompt='DEV-foodbank (\d)> ' foodbank
