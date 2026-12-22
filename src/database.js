@@ -1,15 +1,30 @@
 import credentials from '../credentials.js';
 import mysql from 'mysql2';
 
+
+function objectClause(filters) {
+  if (!filters || typeof filters !== 'object' || Array.isArray(filters)) {
+    return '';
+  }
+  return Object.keys(filters).map(col => `${col} = :${col}`);
+}
+
 export function whereClause(whereFilters) {
   if (!whereFilters) return '';
 
-  const cols = Object.keys(whereFilters);
-  const whereClause = cols.length == 0 ?
-    '' :
-    `
-WHERE ${cols.map( c => `${c} = :${c}`).join('\n    AND ')}`;
-  return whereClause;
+  const clauses = Array.isArray(whereFilters)
+    ? whereFilters.flatMap(item => {
+        if (typeof item === 'string') {
+          const trimmed = item.trim();
+          return trimmed ? [trimmed] : [];
+        }
+        return objectClause(item);
+      })
+    : objectClause(whereFilters);
+
+  if (clauses.length === 0) return '';
+
+  return `WHERE ${clauses.join('\n    AND ')}`;
 }
 
 class LoggingConnection {
