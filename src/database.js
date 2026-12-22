@@ -103,13 +103,22 @@ class LoggingConnection {
         const end = Date.now();
         const duration = end - start;
         logInfo.executionTimeMilliSecs = duration;
-        const cleanSql = this.interpolateSql(sql, p).replace(/^\s*\n+|\n+\s*$/g, '');
+        let cleanSql = sql;
+        try {
+          cleanSql = this.interpolateSql(sql, p).replace(/^\s*\n+|\n+\s*$/g, '');
+        } catch (fmtErr) {
+          logInfo.interpolateError = fmtErr.message || String(fmtErr);
+        }
         const logFn = logInfo.error ? console.error : console.log;
 
-        logFn(
-          `${JSON.stringify(logInfo)}\n` +
-          `--- SQL ---\n${cleanSql}\n` +
-          `-----------`
+        const ANSI_SQL = '\x1b[96m'; // bright cyan
+        const ANSI_RESET = '\x1b[0m';
+
+        logFn(`
+${JSON.stringify(logInfo)}
+--- SQL ---
+${ANSI_SQL}${cleanSql}${ANSI_RESET}
+-----------`
         );
       });
   }
