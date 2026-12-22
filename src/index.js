@@ -53,8 +53,13 @@ function logResponseBody(req, res, next) {
       responseData: body,
     });
 
+    const ANSI_GRAPHQL = '\x1b[38;5;183m'; // lavender (256-color)
+    const ANSI_RESET = '\x1b[0m';
     if (isGraphQL && query) {
-      console.log(`--- GraphiQL Query ---\n${query}\n----------------------`);
+      console.log(`
+--- GraphQL Query ---
+${ANSI_GRAPHQL}${query}${ANSI_RESET}
+----------------------`);
     }
 
     return oldEnd.apply(res, restArgs);
