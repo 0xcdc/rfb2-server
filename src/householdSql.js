@@ -2,6 +2,9 @@ import database, { whereClause } from './database.js';
 import { DateTime } from 'luxon';
 import { loadAllCities } from './citySql.js';
 
+// is the current active record has this end_date
+const sentinel = '9999-12-31';
+
 export async function createNewHousehold() {
   const id = await database.pullNextKey('household');
   return {
@@ -34,20 +37,21 @@ export async function createNewClient() {
   };
 }
 
-async function selectHouseholds(whereFilters) {
+async function selectHouseholds(whereFilters, whereValues) {
+  whereValues ??= whereFilters;
   const householdPromise = database.all( `
-select h.*,
-  cast(h.start_date as char) as startDate, cast(h.end_date as char) as endDate,
+SELECT h.*,
+  CAST(h.start_date as char) as startDate, cast(h.end_date as char) as endDate,
   coalesce(cast(last_visit as char), '') as lastVisit
-from household h
-left join (
-  select householdId, max(date) as last_visit
-  from visit
-  group by householdId
+FROM household h
+LEFT join (
+  SELECT householdId, max(date) as last_visit
+  FROM visit
+  GROUP by householdId
 ) as v
-  on v.householdId = h.id
+  ON v.householdId = h.id
 ${whereClause(whereFilters)}
-`, whereFilters
+`, whereValues
   );
 
   const citiesPromise = loadAllCities();
@@ -65,7 +69,7 @@ ${whereClause(whereFilters)}
 }
 
 export async function loadAllHouseholds(ids) {
-  const households = await selectHouseholds({ end_date: '9999-12-31' });
+  const households = await selectHouseholds({ end_date: sentinel });
   if (ids.length == 0) return households;
 
   const householdMap = new Map(
@@ -76,8 +80,18 @@ export async function loadAllHouseholds(ids) {
 }
 
 export async function loadHouseholdById(id, date) {
-  date ??= '9999-12-31';
-  const households = await selectHouseholds({ id, end_date: date });
+  const lookupDate = date ?? sentinel;
+  const filters = date ? [
+    { id },
+    ':date >= start_date',
+    ':date < end_date',
+  ] : [
+    { id },
+    'end_date = :date',
+  ];
+
+  const households = await selectHouseholds(filters, { id, date: lookupDate });
+
   return households?.[0];
 }
 
@@ -99,18 +113,19 @@ export async function updateHousehold({ household }) {
     // (i.e. we've already updated the client today so we can update "inplace")
 
     const today = DateTime.now().setZone('America/Los_Angeles').toISODate();
-    const sentinal = '9999-12-31';
+    const end_date = sentinel;
 
     const closeExistingRecordSql = `
-update household
-  set end_date = :today
-  where id = :id
-    and start_date <> :today
-    and end_date = :sentinal`;
+UPDATE household
+  SET  end_date = :today
+  ${whereClause([
+     { id, end_date },
+     "start_date <> :today"
+  ])}`;
 
-    await conn.execute(closeExistingRecordSql, { id, today, sentinal });
+    await conn.execute(closeExistingRecordSql, { id, today, end_date });
 
-    await conn.upsert('household', { id, start_date: today, end_date: sentinal, data });
+    await conn.upsert('household', { id, start_date: today, end_date, data });
   });
 
   return loadHouseholdById(id);
