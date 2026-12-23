@@ -7,19 +7,68 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 import { resolvers } from './resolvers.js';
 import { typeDefs } from './types.js';
+import { inspect } from 'util';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const app = express();
-app.use(cookieParser());
-app.use('/graphql', express.json());
 const graphQLUrl = '/graphql';
+const ANSI_GRAPHQL = '\x1b[38;5;183m'; // lavender (256-color)
+const ANSI_RESET = '\x1b[0m';
+const MAX_RESPONSE_LOG_CHARS = 2000;
+
+function isGraphQLRequest(req) {
+  return req.originalUrl.toLowerCase().startsWith(graphQLUrl);
+}
+
+function logRequest(req, res, next) {
+  const isGraphQL = isGraphQLRequest(req);
+  const payload = {
+    time: new Date().toUTCString(),
+    ua: req.headers['user-agent'],
+    fromIP: req.headers['x-forwarded-for'] || req.socket?.remoteAddress,
+    referer: req.headers.referer || '',
+    method: req.method,
+    originalUri: req.originalUrl,
+    uri: req.url,
+  };
+
+  if (isGraphQL) {
+    payload.operationName = req.body?.operationName ?? '';
+    payload.variables = req.body?.variables ?? null;
+  }
+
+  console.log(payload);
+  next();
+}
+
+function logGraphQLRequest(req, res, next) {
+  if (req.method === 'POST' && isGraphQLRequest(req) && req.body?.query) {
+    console.log(`
+--- GraphQL Query ---
+${ANSI_GRAPHQL}${req.body.query}${ANSI_RESET}
+----------------------`);
+  }
+
+  next();
+}
+
+function parseGraphQLResponse(rawBody) {
+  const trimmed = rawBody.trim();
+  if (!trimmed) return null;
+
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    return trimmed;
+  }
+}
 
 function logResponseBody(req, res, next) {
   const oldWrite = res.write;
   const oldEnd = res.end;
   const chunks = [];
-  const isGraphQL = req.originalUrl.toLowerCase() === graphQLUrl;
+  const isGraphQL = isGraphQLRequest(req);
 
   res.write = (...restArgs) => {
     if (isGraphQL && restArgs[0] != null) {
@@ -33,44 +82,41 @@ function logResponseBody(req, res, next) {
       chunks.push(Buffer.isBuffer(restArgs[0]) ? restArgs[0] : Buffer.from(restArgs[0]));
     }
 
-    const body = isGraphQL
-      ? Buffer.concat(chunks).toString('utf8').slice(0, 2000)
-      : '';
-
-    const { query, variables, operationName } = req.body ?? {};
-
-    console.log({
+    const responseLog = {
       time: new Date().toUTCString(),
-      ua: req.headers['user-agent'],
-      fromIP: req.headers['x-forwarded-for'] || req.socket?.remoteAddress,
-      referer: req.headers.referer || '',
       method: req.method,
       originalUri: req.originalUrl,
       uri: req.url,
-      operationName: operationName ?? '',
-      variables: variables ?? null,
       responseStatus: res.statusCode,
-      responseData: body,
-    });
+    };
 
-    const ANSI_GRAPHQL = '\x1b[38;5;183m'; // lavender (256-color)
-    const ANSI_RESET = '\x1b[0m';
-    if (isGraphQL && query) {
-      console.log(`
---- GraphQL Query ---
-${ANSI_GRAPHQL}${query}${ANSI_RESET}
-----------------------`);
+    if (isGraphQL) {
+      responseLog.operationName = req.body?.operationName ?? '';
     }
 
+    console.log(responseLog);
+
+    if (isGraphQL) {
+      const rawBody = Buffer.concat(chunks).toString('utf8');
+      const parsedResponse = parseGraphQLResponse(rawBody);
+      if (parsedResponse != null) {
+        const inspected = typeof parsedResponse === 'string'
+          ? parsedResponse
+          : inspect(parsedResponse, { depth: null, colors: true, compact: false });
+
+        console.log(`
+${ANSI_GRAPHQL}--- GraphQL Response ---${ANSI_RESET}
+${inspected}
+${ANSI_GRAPHQL}-------------------------${ANSI_RESET}`);
+      }
+    }
     return oldEnd.apply(res, restArgs);
   };
 
   next();
 }
 
-app.use(logResponseBody);
-
-app.use((req, res, next) => {
+function requireBasicAuth(req, res, next) {
   const { username: validUser, password: validPass } = credentials.website;
   const reject = () => {
     res.setHeader('www-authenticate', 'Basic');
@@ -99,7 +145,7 @@ app.use((req, res, next) => {
     const options = {
       secure: true,
       httpOnly: true,
-      maxAge: 1000*60*60*24*30, // 30 days
+      maxAge: 1000 * 60 * 60 * 24 * 30, // 30 days
       sameSite: 'Lax',
     };
     res.cookie('authorization', authValue, options);
@@ -109,18 +155,25 @@ app.use((req, res, next) => {
     console.error(err);
     return reject();
   }
-});
+}
 
-// Have Node serve the files for our built React app
+const app = express();
 const buildDir = path.resolve(__dirname, '../build');
 
-// 1. Built/hashed assets: cache aggressively for 1 year
+// 1. Cookies, response wrapping, and GraphQL body/query logging
+app.use(cookieParser());
+app.use(logResponseBody);
+app.use(graphQLUrl, express.json(), logGraphQLRequest);
+
+// 2. Request logging & auth gate
+app.use(logRequest);
+app.use(requireBasicAuth);
+
+// 3. Static assets & GraphQL endpoint
 app.use('/assets', express.static(path.join(buildDir, 'assets'), {
   maxAge: '1y',
   immutable: true,
 }));
-
-// 2. Everything else (index.html, favicon, manifest, etc.): revalidate via ETag
 app.use(express.static(buildDir, {
   setHeaders: (res) => {
     res.setHeader('Cache-Control', 'no-cache');
@@ -137,7 +190,7 @@ app.get('/graphiql', (req, res) => {
   res.sendFile(path.resolve(__dirname, 'graphiql.html'));
 });
 
-// All other GET requests not handled before will return our React app
+// 4. SPA fallback (must stay last)
 app.get('*', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(buildDir, 'index.html'));
