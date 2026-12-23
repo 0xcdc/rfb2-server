@@ -12,15 +12,15 @@ function objectClause(filters) {
 export function whereClause(whereFilters) {
   if (!whereFilters) return '';
 
-  const clauses = Array.isArray(whereFilters)
-    ? whereFilters.flatMap(item => {
-        if (typeof item === 'string') {
-          const trimmed = item.trim();
-          return trimmed ? [trimmed] : [];
-        }
-        return objectClause(item);
-      })
-    : objectClause(whereFilters);
+  const clauses = Array.isArray(whereFilters) ?
+    whereFilters.flatMap(item => {
+      if (typeof item === 'string') {
+        const trimmed = item.trim();
+        return trimmed ? [trimmed] : [];
+      }
+      return objectClause(item);
+    }) :
+    objectClause(whereFilters);
 
   if (clauses.length === 0) return '';
 

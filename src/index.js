@@ -4,10 +4,10 @@ import credentials from '../credentials.js';
 import { dirname } from 'path';
 import express from 'express';
 import { fileURLToPath } from 'url';
+import { inspect } from 'util';
 import path from 'path';
 import { resolvers } from './resolvers.js';
 import { typeDefs } from './types.js';
-import { inspect } from 'util';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -100,13 +100,13 @@ function logResponseBody(req, res, next) {
       const rawBody = Buffer.concat(chunks).toString('utf8');
       const parsedResponse = parseGraphQLResponse(rawBody);
       if (parsedResponse != null) {
-        const inspected = typeof parsedResponse === 'string'
-          ? parsedResponse
-          : inspect(parsedResponse, { depth: null, colors: true, compact: false });
-
+        const inspected = typeof parsedResponse === 'string' ?
+          parsedResponse :
+          inspect(parsedResponse, { depth: null, colors: true, compact: false });
+        const toLog = inspected.slice(0, MAX_RESPONSE_LOG_CHARS);
         console.log(`
 ${ANSI_GRAPHQL}--- GraphQL Response ---${ANSI_RESET}
-${inspected}
+${toLog}
 ${ANSI_GRAPHQL}-------------------------${ANSI_RESET}`);
       }
     }
@@ -175,7 +175,7 @@ app.use('/assets', express.static(path.join(buildDir, 'assets'), {
   immutable: true,
 }));
 app.use(express.static(buildDir, {
-  setHeaders: (res) => {
+  setHeaders: res => {
     res.setHeader('Cache-Control', 'no-cache');
   },
 }));

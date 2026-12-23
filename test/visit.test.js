@@ -1,5 +1,5 @@
-import { expect } from 'chai';
 import credentials from '../credentials.js';
+import { expect } from 'chai';
 import supertest from 'supertest';
 
 const url = `http://localhost:4000`;

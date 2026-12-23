@@ -113,19 +113,19 @@ export async function updateHousehold({ household }) {
     // (i.e. we've already updated the client today so we can update "inplace")
 
     const today = DateTime.now().setZone('America/Los_Angeles').toISODate();
-    const end_date = sentinel;
 
     const closeExistingRecordSql = `
 UPDATE household
   SET  end_date = :today
   ${whereClause([
-     { id, end_date },
-     "start_date <> :today"
+    { id },
+    'start_date <> :today',
+    'end_date = :sentinel',
   ])}`;
 
-    await conn.execute(closeExistingRecordSql, { id, today, end_date });
+    await conn.execute(closeExistingRecordSql, { id, today, sentinel });
 
-    await conn.upsert('household', { id, start_date: today, end_date, data });
+    await conn.upsert('household', { id, start_date: today, end_date: sentinel, data });
   });
 
   return loadHouseholdById(id);
