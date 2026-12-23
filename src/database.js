@@ -48,6 +48,10 @@ class LoggingConnection {
     return this.connection.commit();
   }
 
+  destroy() {
+    return this.connection.destroy();
+  }
+
   formatSqlLiteral(value) {
     if (value === null || value === undefined) return 'NULL';
     if (typeof value === 'number') {
@@ -60,7 +64,7 @@ class LoggingConnection {
         `${pad(value.getHours())}:${pad(value.getMinutes())}:${pad(value.getSeconds())}'`;
     }
     if (Array.isArray(value)) {
-      return `(${value.map(this.formatSqlLiteral).join(', ')})`;
+      return `(${value.map(v=> this.formatSqlLiteral(v)).join(', ')})`;
     }
     if (typeof value === 'object') {
       return this.formatSqlLiteral(JSON.stringify(value));
