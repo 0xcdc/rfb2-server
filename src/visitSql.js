@@ -17,9 +17,9 @@ export function visitsForHousehold(householdId) {
 }
 
 export async function recordVisit(args) {
-  const { conn } = args;
-  if (!conn) {
-    return database.transaction( conn => recordVisit({ ...args, conn }));
+  const { db } = args;
+  if (!db) {
+    return database.transaction( db => recordVisit({ ...args, db }));
   } else {
     const { householdId, year, month, day } = args;
     let date =null;
@@ -30,8 +30,8 @@ export async function recordVisit(args) {
     }
     date = date.toISODate();
 
-    const id = await conn.pullNextKey('visit');
-    await conn.execute(`
+    const id = await db.pullNextKey('visit');
+    await db.execute(`
       INSERT INTO visit (id, date, householdId)
         SELECT :id, :date, :householdId
         WHERE NOT EXISTS (
@@ -40,7 +40,7 @@ export async function recordVisit(args) {
           WHERE date = :date
             AND householdId = :householdId
        )`, { date, id, householdId });
-    const rows = await conn.all(`
+    const rows = await db.all(`
       ${selectSql}
         FROM visit
         WHERE date = :date
